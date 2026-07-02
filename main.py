@@ -8,6 +8,7 @@ file, and a failed connection simply means viewbus is closed.
 """
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -49,6 +50,23 @@ def note(title, subtitle):
     return [{"Title": title, "SubTitle": subtitle, "IcoPath": ICON}]
 
 
+_GUID = re.compile(r"^[0-9a-fA-F-]{36}$")
+_SKIP = {"topics", "queues", "subscriptions", "namespaces", "providers",
+         "Microsoft.ServiceBus", "resourceGroups"}
+
+
+def location(path):
+    """Compact `resource-group › namespace [› topic]` trail: drop the subscription
+    GUID, the ARM keyword segments, and the leaf name (already shown as the title)."""
+    parts = [p for p in path.split("/") if p]
+    if parts and _GUID.match(parts[0]):
+        parts = parts[1:]
+    parts = [p for p in parts if p not in _SKIP]
+    if len(parts) > 1:
+        parts = parts[:-1]
+    return " › ".join(parts)
+
+
 class Viewbus(FlowLauncher):
     def query(self, query):
         conn = connect()
@@ -74,18 +92,21 @@ class Viewbus(FlowLauncher):
         return [self._result(r) for r in results]
 
     def _result(self, r):
+        name = r.get("displayName") or r["id"]
+        active = r.get("activeCount")
+        dlq = r.get("deadLetterCount")
         counts = []
-        if r.get("activeCount") is not None:
-            counts.append("{} active".format(r["activeCount"]))
-        if r.get("deadLetterCount"):
-            counts.append("{} dead-letter".format(r["deadLetterCount"]))
-        subtitle = r.get("path", "")
-        if counts:
-            joined = " · ".join(counts)
-            subtitle = "{}   ·   {}".format(subtitle, joined) if subtitle else joined
+        if active is not None:
+            counts.append("{} active".format(active))
+        if dlq:  # only surface dead letters when there are some
+            counts.append("{} dead-letter".format(dlq))
+        loc = location(r.get("path", ""))
+        summary = " · ".join(counts)
+        subtitle = "{}   —   {}".format(summary, loc) if summary and loc else (summary or loc)
         return {
-            "Title": r.get("displayName") or r["id"],
+            "Title": name,
             "SubTitle": subtitle,
+            "SubTitleToolTip": r.get("path", ""),
             "IcoPath": ICON,
             "JsonRPCAction": {"method": "focus", "parameters": [r["id"]]},
             "ContextData": [r["id"], r.get("path", "")],
