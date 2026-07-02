@@ -93,19 +93,9 @@ class Viewbus(FlowLauncher):
 
     def _result(self, r):
         name = r.get("displayName") or r["id"]
-        active = r.get("activeCount")
-        dlq = r.get("deadLetterCount")
-        counts = []
-        if active is not None:
-            counts.append("{} active".format(active))
-        if dlq:  # only surface dead letters when there are some
-            counts.append("{} dead-letter".format(dlq))
-        loc = location(r.get("path", ""))
-        summary = " · ".join(counts)
-        subtitle = "{}   —   {}".format(summary, loc) if summary and loc else (summary or loc)
         return {
             "Title": name,
-            "SubTitle": subtitle,
+            "SubTitle": location(r.get("path", "")),
             "SubTitleToolTip": r.get("path", ""),
             "IcoPath": ICON,
             "JsonRPCAction": {"method": "focus", "parameters": [r["id"]]},
