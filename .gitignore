@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Vendored dependencies — built into ./lib by CI (and by `pip install -t lib`
+# for local dev); never committed.
+lib/
+
+# Packaging output
+*.zip
+
+# OS
+.DS_Store
+Thumbs.db

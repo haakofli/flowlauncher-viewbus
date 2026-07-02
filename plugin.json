@@ -1,0 +1,12 @@
+{
+  "ID": "3dae20c3-de30-4d54-b19f-b5d202f521cd",
+  "ActionKeyword": "vb",
+  "Name": "viewbus",
+  "Description": "Search your Azure Service Bus resources in viewbus and jump to one.",
+  "Author": "Håkon Lia",
+  "Version": "1.0.0",
+  "Language": "python",
+  "Website": "https://github.com/haakofli/flowlauncher-viewbus",
+  "IcoPath": "Images\\app.png",
+  "ExecuteFileName": "main.py"
+}

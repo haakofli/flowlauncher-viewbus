@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Vendor dependencies into lib/
+        run: pip install -r requirements.txt -t ./lib
+
+      - name: Package plugin
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          zip -r "viewbus-${version}.zip" . -x ".git/*" ".github/*" "docs/*" "*.zip"
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: viewbus-*.zip
