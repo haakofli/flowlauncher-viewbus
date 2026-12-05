@@ -1,0 +1,25 @@
+name: Agent task
+description: Work for Claude to pick up from the backlog (one issue, one pull request)
+labels: ["agent-proposed"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository is public, so the issue is labelled `agent-proposed` and waits for the owner to relabel it `agent` before an agent touches it.
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+      description: What should change, and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How to tell it is finished — a test, a behaviour, a screenshot to look at.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes and decisions
+      description: Constraints, links, and anything Claude should ask about before starting.
